@@ -4,7 +4,7 @@ import '../models/login_model.dart';
 import '../services/auth_service.dart';
 import '../widgets/custom_text_field.dart';
 import 'college_registration_screen.dart';
-import 'dashboard_screen.dart';
+import 'dashboard_router.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -127,45 +127,22 @@ class _LoginScreenState extends State<LoginScreen>
     await prefs.setString('account_status', data['account_status']);
 
     if (!mounted) return;
-    _showSuccessDialog(data['role']);
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(
+        builder: (_) => dashboardForRole(
+          data['role'],
+          data['username'] ?? model.username,
+        ),
+      ),
+      (route) => false,
+    );
   }
 
   void _openCollegeRegistration() {
     Navigator.push(
       context,
       MaterialPageRoute(builder: (_) => const CollegeRegistrationScreen()),
-    );
-  }
-
-  void _showSuccessDialog(String role) {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (dialogContext) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Row(
-          children: [
-            Icon(Icons.check_circle, color: Colors.green, size: 28),
-            SizedBox(width: 10),
-            Text('Login Successful'),
-          ],
-        ),
-        content: Text('Welcome! You are logged in as $role.'),
-        actions: [
-          TextButton(
-            onPressed: () {
-              Navigator.pop(dialogContext);
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => DashboardScreen(role: role),
-                ),
-              );
-            },
-            child: const Text('Continue'),
-          ),
-        ],
-      ),
     );
   }
 
@@ -514,6 +491,8 @@ class _LoginScreenState extends State<LoginScreen>
                                     ),
                             ),
                           ),
+
+                          // ---------- REGISTER (College only) ----------
                           if (_selectedRole == UserRole.college) ...[
                             const SizedBox(height: 16),
                             Center(
